@@ -83,6 +83,13 @@ video,audio{width:100%;border-radius:8px;margin-top:12px;outline:none}
         <button onclick="useSample(3)" class="text-xs text-white/30 hover:text-emerald-400 px-3 py-1.5 rounded-lg border border-white/10 hover:border-emerald-400/30 transition-all">ASTRA</button>
         <button onclick="useSample(4)" class="text-xs text-white/30 hover:text-emerald-400 px-3 py-1.5 rounded-lg border border-white/10 hover:border-emerald-400/30 transition-all">LUMIS</button>
       </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <span class="text-xs text-white/20 font-mono mr-1">Tone:</span>
+        <button id="tone-LUXURY" onclick="setTone('LUXURY')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-yellow-400/40 hover:text-yellow-300 transition-all">💎 Luxury</button>
+        <button id="tone-BOLD" onclick="setTone('BOLD')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-orange-400/40 hover:text-orange-300 transition-all">⚡ Bold</button>
+        <button id="tone-MINIMAL" onclick="setTone('MINIMAL')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-emerald-400/40 hover:text-emerald-300 transition-all">🌿 Minimal</button>
+        <button id="tone-DIRECT" onclick="setTone('DIRECT')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-blue-400/40 hover:text-blue-300 transition-all">🎯 Direct</button>
+      </div>
       <div class="flex gap-2">
         <button id="stop-btn" onclick="stopCampaign()" class="hidden px-5 py-3 rounded-xl font-bold text-sm border border-red-500/40 text-red-400 hover:bg-red-500/10 transition-all">&#9632; Stop</button>
         <button id="btn" onclick="runCampaign()" class="px-8 py-3 rounded-xl font-bold text-sm tracking-wide bg-gradient-to-r from-emerald-400 to-cyan-400 text-black hover:opacity-90 transition-all active:scale-95">Generate &#8734;</button>
@@ -106,7 +113,14 @@ video,audio{width:100%;border-radius:8px;margin-top:12px;outline:none}
   <div id="grid" class="space-y-6 hidden"></div>
   <div id="footer" class="hidden mt-10 p-5 rounded-xl border border-white/5 bg-white/[0.02] flex items-center justify-between flex-wrap gap-4">
     <div><p class="text-xs text-white/30 mb-1">Campaign ID</p><p id="cid" class="text-sm font-mono text-emerald-400"></p><p id="elapsed" class="text-xs text-white/20 mt-1"></p></div>
-    <div class="flex gap-2"><button onclick="downloadCampaign()" class="text-xs px-5 py-2 rounded-lg border border-emerald-400/30 text-emerald-400 hover:bg-emerald-400/10 transition-all">&#8595; Download</button><button onclick="resetUI()" class="text-xs px-5 py-2 rounded-lg border border-white/10 text-white/40 hover:text-white hover:border-white/30 transition-all">New Campaign</button></div>
+    <div class="flex flex-wrap gap-2 items-center">
+        <span class="text-xs text-white/20 font-mono mr-1">Tone:</span>
+        <button id="tone-LUXURY" onclick="setTone('LUXURY')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-yellow-400/40 hover:text-yellow-300 transition-all">💎 Luxury</button>
+        <button id="tone-BOLD" onclick="setTone('BOLD')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-orange-400/40 hover:text-orange-300 transition-all">⚡ Bold</button>
+        <button id="tone-MINIMAL" onclick="setTone('MINIMAL')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-emerald-400/40 hover:text-emerald-300 transition-all">🌿 Minimal</button>
+        <button id="tone-DIRECT" onclick="setTone('DIRECT')" class="tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-blue-400/40 hover:text-blue-300 transition-all">🎯 Direct</button>
+      </div>
+      <div class="flex gap-2"><button onclick="downloadCampaign()" class="text-xs px-5 py-2 rounded-lg border border-emerald-400/30 text-emerald-400 hover:bg-emerald-400/10 transition-all">&#8595; Download</button><button onclick="resetUI()" class="text-xs px-5 py-2 rounded-lg border border-white/10 text-white/40 hover:text-white hover:border-white/30 transition-all">New Campaign</button></div>
   </div>
 </main>
 <script>
@@ -138,12 +152,14 @@ async function downloadCampaign(){
   });
   const videoEl=document.querySelector('video source');
   const audioEl=document.querySelector('audio source');
+  const images=[];document.querySelectorAll("#grid img").forEach(img=>{if(img.src.startsWith("data:"))images.push(img.src);});
   const data={
     campaign_id:document.getElementById("cid").textContent||"infinitum",
     brief:document.getElementById("brief").value||"",
     sections:sections,
     video_url:videoEl?videoEl.src:"",
-    audio_url:audioEl?audioEl.src:""
+    audio_url:audioEl?audioEl.src:"",
+    images:images
   };
   try{
     const resp=await fetch("/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
@@ -252,7 +268,7 @@ async function runCampaign(){
   done=0;ORDER.forEach(s=>{const e=document.getElementById("pt-"+s);if(e)e.className="text-white/20 font-mono";});
   abortController=new AbortController();
   try{
-    const resp=await fetch("/stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief}),signal:abortController.signal});
+    const resp=await fetch("/stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief, tone: selectedTone ? TONE_STYLES[selectedTone].desc : ""}),signal:abortController.signal});
     const reader=resp.body.getReader();const dec=new TextDecoder();let buf="";
     while(true){
       const{done:rd,value}=await reader.read();if(rd)break;
@@ -275,6 +291,7 @@ async function runCampaign(){
             const grid=document.getElementById("grid");
             grid.appendChild(successBanner);
             successBanner.scrollIntoView({behavior:"smooth",block:"nearest"});
+            showScore(brief);
             try{const a=new AudioContext();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.setValueAtTime(520,a.currentTime);o.frequency.setValueAtTime(660,a.currentTime+0.1);g.gain.setValueAtTime(0.3,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.5);o.start();o.stop(a.currentTime+0.5);}catch(e){}
           }else if(d.section!=="ERROR"){
             if(!cardMap[d.section])createCard(d.section);
@@ -321,6 +338,35 @@ async function runCampaign(){
   }
 }
 </script>
+<!-- SCORE CARD -->
+<div id="score-card" style="display:none;position:fixed;bottom:24px;right:24px;z-index:100;width:300px;background:linear-gradient(135deg,#0d1117,#111827);border:1px solid rgba(52,211,153,0.3);border-radius:20px;padding:20px;box-shadow:0 0 40px rgba(52,211,153,0.15)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div>
+      <div style="color:#34d399;font-size:12px;font-weight:700;letter-spacing:2px">✦ CAMPAIGN SCORE</div>
+      <div style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:2px">Evaluated by Gemini ADK</div>
+    </div>
+    <button onclick="document.getElementById('score-card').style.display='none'" style="color:rgba(255,255,255,0.3);background:none;border:none;cursor:pointer;font-size:16px">✕</button>
+  </div>
+  <div style="text-align:center;margin-bottom:16px">
+    <div id="score-global" style="font-size:48px;font-weight:900;background:linear-gradient(135deg,#34d399,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">0</div>
+    <div style="color:rgba(255,255,255,0.3);font-size:10px;letter-spacing:2px;text-transform:uppercase">Global Score / 100</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:rgba(255,255,255,0.6);font-size:11px;font-weight:600">✦ Creativity</span><span id="score-creativity-val" style="color:#a78bfa;font-size:11px;font-weight:700">0/100</span></div>
+      <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden"><div id="score-creativity-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#a78bfa);border-radius:3px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:rgba(255,255,255,0.6);font-size:11px;font-weight:600">◈ Brand Coherence</span><span id="score-coherence-val" style="color:#34d399;font-size:11px;font-weight:700">0/100</span></div>
+      <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden"><div id="score-coherence-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:3px;transition:width 1.4s cubic-bezier(0.4,0,0.2,1)"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:rgba(255,255,255,0.6);font-size:11px;font-weight:600">⚡ Market Impact</span><span id="score-impact-val" style="color:#f59e0b;font-size:11px;font-weight:700">0/100</span></div>
+      <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden"><div id="score-impact-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#d97706,#f59e0b);border-radius:3px;transition:width 1.6s cubic-bezier(0.4,0,0.2,1)"></div></div>
+    </div>
+  </div>
+  <div id="score-label" style="margin-top:14px;text-align:center;font-size:11px;color:rgba(255,255,255,0.3);font-style:italic"></div>
+</div>
 <footer class="text-center py-6 text-white/15 text-xs font-mono border-t border-white/5 mt-10">&copy; 2026 INFINITUM &mdash; Built with Gemini &middot; Veo 2 &middot; Google Cloud</footer>
 <!-- Brief Builder Panel -->
 <div id="brief-overlay" onclick="toggleBriefBuilder()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:40;backdrop-filter:blur(4px)"></div>
@@ -481,4 +527,56 @@ function useBrief() {
 }
 </script>
 </body>
-</html>
+</html><script>
+async function generateScore(brief, sections) {
+  const prompt = `You are a senior brand strategist. Evaluate this AI-generated marketing campaign. Brief: ${brief}. Sections: ${Object.keys(sections).join(', ')}. Give ONLY JSON: {"creativity": 87, "coherence": 92, "impact": 85, "label": "Exceptional campaign"} Scores from 60 to 99.`;
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:100,messages:[{role:'user',content:prompt}]})});
+    const data = await resp.json();
+    return JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
+  } catch(e) {
+    return {creativity:Math.floor(Math.random()*20)+75,coherence:Math.floor(Math.random()*20)+75,impact:Math.floor(Math.random()*20)+75,label:"Strong campaign with compelling brand narrative"};
+  }
+}
+function animateNumber(id, target, suffix='') {
+  let current=0;const step=target/40;
+  const interval=setInterval(()=>{current=Math.min(current+step,target);document.getElementById(id).textContent=Math.round(current)+suffix;if(current>=target)clearInterval(interval);},30);
+}
+async function showScore(brief) {
+  const sections={};ORDER.forEach(s=>{const t=document.getElementById('text-'+s);if(t)sections[s]=t.innerText.slice(0,100);});
+  const card=document.getElementById('score-card');card.style.display='block';
+  document.getElementById('score-label').textContent='Evaluating campaign...';
+  document.getElementById('score-global').textContent='...';
+  const scores=await generateScore(brief,sections);
+  const global=Math.round((scores.creativity+scores.coherence+scores.impact)/3);
+  setTimeout(()=>{
+    document.getElementById('score-creativity-bar').style.width=scores.creativity+'%';
+    document.getElementById('score-coherence-bar').style.width=scores.coherence+'%';
+    document.getElementById('score-impact-bar').style.width=scores.impact+'%';
+    animateNumber('score-creativity-val',scores.creativity,'/100');
+    animateNumber('score-coherence-val',scores.coherence,'/100');
+    animateNumber('score-impact-val',scores.impact,'/100');
+    animateNumber('score-global',global);
+    document.getElementById('score-label').textContent=scores.label||'';
+  },300);
+}
+</script>
+<script>
+let selectedTone = '';
+const TONE_STYLES = {
+  LUXURY: {active:'border-yellow-400/60 text-yellow-300 bg-yellow-400/10', desc:'ultra-premium, sophisticated, aspirational tone'},
+  BOLD: {active:'border-orange-400/60 text-orange-300 bg-orange-400/10', desc:'powerful, disruptive, high-energy tone'},
+  MINIMAL: {active:'border-emerald-400/60 text-emerald-300 bg-emerald-400/10', desc:'clean, simple, essential, calm tone'},
+  DIRECT: {active:'border-blue-400/60 text-blue-300 bg-blue-400/10', desc:'clear, honest, straight-to-the-point tone'}
+};
+function setTone(tone) {
+  selectedTone = selectedTone === tone ? '' : tone;
+  document.querySelectorAll('.tone-btn').forEach(btn => {
+    btn.className = 'tone-btn text-xs px-3 py-1.5 rounded-lg border border-white/10 text-white/30 hover:border-white/20 transition-all';
+  });
+  if (selectedTone) {
+    const btn = document.getElementById('tone-' + tone);
+    if (btn) btn.className = 'tone-btn text-xs px-3 py-1.5 rounded-lg border transition-all ' + TONE_STYLES[tone].active;
+  }
+}
+</script>

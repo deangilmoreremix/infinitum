@@ -18,13 +18,16 @@ storage = StorageManager()
 
 class BriefRequest(BaseModel):
     brief: str
+    tone: str = ""
 
 class DownloadRequest(BaseModel):
     brief: str
+    tone: str = ""
     sections: dict
     video_url: str = ""
     audio_url: str = ""
     campaign_id: str = ""
+    images: list = []
 
 @app.get('/', response_class=HTMLResponse)
 async def serve_ui():
@@ -42,7 +45,8 @@ async def download_campaign(req: DownloadRequest):
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib.units import cm
         from reportlab.lib import colors
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable, Image as RLImage
+        import base64
         from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
         pdf_buffer = io.BytesIO()
@@ -88,6 +92,20 @@ async def download_campaign(req: DownloadRequest):
                 if line:
                     story.append(Paragraph(line, body_style))
             story.append(Spacer(1, 0.3*cm))
+            # Add image if available
+            if hasattr(req, "images") and req.images:
+                img_index = list(req.sections.keys()).index(section_name) if section_name in req.sections else -1
+                if 0 <= img_index < len(req.images):
+                    try:
+                        img_data = req.images[img_index].split(",")[1]
+                        img_bytes = base64.b64decode(img_data)
+                        img_buf = io.BytesIO(img_bytes)
+                        rl_img = RLImage(img_buf, width=14*cm, height=7*cm)
+                        rl_img.hAlign = "CENTER"
+                        story.append(rl_img)
+                        story.append(Spacer(1, 0.2*cm))
+                    except Exception as e:
+                        logger.warning(f"Image embed failed: {e}")
             story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#eeeeee')))
 
         if req.video_url:

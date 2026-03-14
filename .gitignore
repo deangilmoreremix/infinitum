@@ -1,0 +1,15 @@
+*.pyc
+__pycache__/
+.env
+.env.local
+service-account.json
+*credentials*
+*secret*
+*.backup
+*.backup2
+*.backup3
+*.backup4
+*.backup5
+*.backup6
+*.backup7
+*.backup8
