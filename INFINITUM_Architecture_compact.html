@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>INFINITUM Architecture</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:#0a0e14;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color:white;
+  width:1200px;
+  padding:30px;
+}
+.title { text-align:center; margin-bottom:24px; }
+.title h1 { font-size:1.6rem; font-weight:900; letter-spacing:4px; background:linear-gradient(135deg,#34d399,#06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.title p { color:rgba(255,255,255,0.3); font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+
+/* MAIN FLOW — vertical center column */
+.flow { display:flex; flex-direction:column; align-items:center; gap:0; }
+
+/* TOP ROW */
+.top-row { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; margin-bottom:0; }
+
+/* BOXES */
+.box { border-radius:12px; padding:10px 16px; text-align:center; }
+.box .icon { font-size:1.2rem; margin-bottom:3px; }
+.box .name { font-size:0.78rem; font-weight:700; }
+.box .sub { font-size:0.6rem; opacity:0.5; margin-top:2px; font-family:monospace; }
+
+.user { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); min-width:120px; }
+.frontend { background:rgba(52,211,153,0.07); border:1px solid rgba(52,211,153,0.3); min-width:200px; }
+.backend { background:rgba(6,182,212,0.07); border:1px solid rgba(6,182,212,0.3); min-width:200px; }
+.adk { background:rgba(251,146,60,0.07); border:2px solid rgba(251,146,60,0.5); min-width:220px; }
+
+/* ARROW */
+.arr { display:flex; flex-direction:column; align-items:center; padding:2px 0; }
+.arr .line { width:2px; height:22px; background:linear-gradient(to bottom,rgba(52,211,153,0.6),rgba(52,211,153,0.1)); }
+.arr .tip { width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid rgba(52,211,153,0.6); }
+.arr-label { font-size:0.58rem; color:rgba(52,211,153,0.6); letter-spacing:1px; text-transform:uppercase; font-weight:700; margin:1px 0; }
+
+/* CLOUD WRAPPER */
+.cloud { border:2px dashed rgba(16,185,129,0.25); border-radius:16px; padding:16px; width:100%; position:relative; }
+.cloud-tag { position:absolute; top:-10px; left:20px; background:#0a0e14; padding:0 8px; font-size:0.6rem; color:rgba(16,185,129,0.7); font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+
+/* MODELS ROW */
+.models { display:flex; gap:10px; justify-content:center; flex-wrap:nowrap; width:100%; }
+.model { border-radius:10px; padding:10px 12px; text-align:center; flex:1; }
+.m1 { background:rgba(139,92,246,0.07); border:1px solid rgba(139,92,246,0.3); }
+.m2 { background:rgba(6,182,212,0.07); border:1px solid rgba(6,182,212,0.3); }
+.m3 { background:rgba(251,191,36,0.07); border:1px solid rgba(251,191,36,0.3); }
+.m4 { background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.3); }
+.model .micon { font-size:1.1rem; margin-bottom:3px; }
+.model .mlabel { font-size:0.58rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; opacity:0.5; }
+.model .mname { font-size:0.72rem; font-weight:700; margin-top:2px; }
+.model .msub { font-size:0.58rem; opacity:0.4; font-family:monospace; margin-top:1px; }
+.model .mtime { font-size:0.6rem; margin-top:3px; font-weight:600; }
+.m1 .mtime { color:#a78bfa; }
+.m2 .mtime { color:#67e8f9; }
+.m3 .mtime { color:#fcd34d; }
+.m4 .mtime { color:#93c5fd; }
+
+/* GCS */
+.gcs { background:rgba(52,211,153,0.07); border:1px solid rgba(52,211,153,0.3); min-width:200px; }
+
+/* OUTPUTS */
+.outputs { display:flex; gap:8px; justify-content:center; flex-wrap:nowrap; width:100%; margin-top:4px; }
+.out { border-radius:8px; padding:8px 10px; text-align:center; flex:1; font-size:0.65rem; font-weight:600; }
+.o1 { background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.3); color:#a78bfa; }
+.o2 { background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.3); color:#67e8f9; }
+.o3 { background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.3); color:#fcd34d; }
+.o4 { background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.3); color:#93c5fd; }
+.o5 { background:rgba(251,146,60,0.08); border:1px solid rgba(251,146,60,0.3); color:#fdba74; }
+.o6 { background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.3); color:#6ee7b7; }
+
+/* FEATURES BADGES */
+.badges { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:6px 0; }
+.badge { border-radius:6px; padding:3px 8px; font-size:0.58rem; font-weight:700; }
+.b1 { background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.3); color:#6ee7b7; }
+.b2 { background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.3); color:#fcd34d; }
+.b3 { background:rgba(251,146,60,0.08); border:1px solid rgba(251,146,60,0.3); color:#fdba74; }
+.b4 { background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.3); color:#a78bfa; }
+.b5 { background:rgba(236,72,153,0.08); border:1px solid rgba(236,72,153,0.3); color:#f9a8d4; }
+
+.section-lbl { font-size:0.58rem; color:rgba(255,255,255,0.2); letter-spacing:2px; text-transform:uppercase; text-align:center; margin:4px 0; }
+
+.footer { text-align:center; font-size:0.6rem; color:rgba(255,255,255,0.15); margin-top:20px; letter-spacing:1px; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <h1>∞ INFINITUM — System Architecture</h1>
+  <p>AI Creative Director · Google Cloud AI Challenge 2026 · #GeminiLiveAgentChallenge</p>
+</div>
+
+<div class="flow">
+
+  <!-- USER -->
+  <div class="box user">
+    <div class="icon">👤</div>
+    <div class="name">User / Browser</div>
+    <div class="sub">Brand Brief</div>
+  </div>
+
+  <!-- BADGES -->
+  <div class="arr"><div class="line"></div></div>
+  <div class="badges">
+    <span class="badge b1">✦ Brief Builder Chatbot</span>
+    <span class="badge b2">💎 Tone of Voice</span>
+    <span class="badge b5">⚡ 5 Sample Briefs</span>
+    <span class="badge b3">◎ Campaign Score Card</span>
+    <span class="badge b4">📦 ZIP Export</span>
+  </div>
+  <div class="arr"><div class="line"></div><div class="tip"></div></div>
+
+  <!-- FRONTEND -->
+  <div class="box frontend">
+    <div class="icon">🖥</div>
+    <div class="name">Frontend — index.html</div>
+    <div class="sub">Vanilla JS · Tailwind CSS · SSE Client</div>
+  </div>
+
+  <div class="arr"><div class="line"></div><div class="tip"></div></div>
+  <div class="arr-label">POST /stream (SSE) + Tone + Brief</div>
+  <div class="arr"><div class="line"></div><div class="tip"></div></div>
+
+  <!-- CLOUD WRAPPER -->
+  <div class="cloud">
+    <div class="cloud-tag">☁ GOOGLE CLOUD RUN — europe-west1</div>
+
+    <div class="flow">
+
+      <!-- BACKEND -->
+      <div class="box backend">
+        <div class="icon">⚙️</div>
+        <div class="name">Backend — FastAPI + Python</div>
+        <div class="sub">main.py · SSE Streaming · /stream · /download</div>
+      </div>
+
+      <div class="arr"><div class="line"></div><div class="tip"></div></div>
+
+      <!-- ADK -->
+      <div class="box adk">
+        <div class="icon">⚡</div>
+        <div class="name">Google ADK Agent 1.26.0 — infinitum_creative_director</div>
+        <div class="sub">analyze_brief() · get_section_strategy() · FunctionTool · Orchestration</div>
+      </div>
+
+      <div class="arr"><div class="line"></div><div class="tip"></div></div>
+      <div class="section-lbl">AI Models — Vertex AI (us-central1)</div>
+
+      <!-- 4 MODELS -->
+      <div class="models">
+        <div class="model m1">
+          <div class="micon">✦</div>
+          <div class="mlabel">Text</div>
+          <div class="mname">Gemini 2.0 Flash</div>
+          <div class="msub">gemini-2.0-flash-001</div>
+          <div class="mtime">~9s · 6 sections</div>
+        </div>
+        <div class="model m2">
+          <div class="micon">◈</div>
+          <div class="mlabel">Images</div>
+          <div class="mname">Gemini Interleaved</div>
+          <div class="msub">flash-preview-image-gen</div>
+          <div class="mtime">~5s · 6 images</div>
+        </div>
+        <div class="model m3">
+          <div class="micon">▶</div>
+          <div class="mlabel">Video</div>
+          <div class="mname">Veo 2</div>
+          <div class="msub">veo-2.0-generate-001</div>
+          <div class="mtime">~40s · 5sec MP4</div>
+        </div>
+        <div class="model m4">
+          <div class="micon">♫</div>
+          <div class="mlabel">Audio</div>
+          <div class="mname">Google TTS</div>
+          <div class="msub">en-US-Journey-F</div>
+          <div class="mtime">~2s · MP3</div>
+        </div>
+      </div>
+
+      <div class="arr"><div class="line"></div><div class="tip"></div></div>
+
+      <!-- GCS -->
+      <div class="box gcs">
+        <div class="icon">🪣</div>
+        <div class="name">Google Cloud Storage</div>
+        <div class="sub">infinitum-assets · MP4 · MP3 · Public URLs</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="arr"><div class="line"></div><div class="tip"></div></div>
+  <div class="arr-label">SSE Stream → Browser · Score evaluated by ADK</div>
+  <div class="arr"><div class="line"></div><div class="tip"></div></div>
+
+  <!-- OUTPUTS -->
+  <div class="section-lbl">Campaign Output</div>
+  <div class="outputs">
+    <div class="out o1">📝 Strategy Text<br/>6 Sections</div>
+    <div class="out o2">🖼 6 Images<br/>Context-Aware</div>
+    <div class="out o3">🎬 MP4 Video<br/>Veo 2 · 5sec</div>
+    <div class="out o4">🎵 MP3 Audio<br/>Journey-F</div>
+    <div class="out o5">⭐ Score Card<br/>3 Gauges</div>
+    <div class="out o6">📦 ZIP Export<br/>PDF+MP4+MP3+JSON</div>
+  </div>
+
+</div>
+
+<div class="footer">© 2026 INFINITUM — Gemini 2.0 · Veo 2 · Google ADK · Google TTS · Cloud Run · Vertex AI</div>
+
+</body>
+</html>
