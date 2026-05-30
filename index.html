@@ -6,6 +6,14 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><text y='75' x='50' text-anchor='middle' font-size='60' fill='%2334d399'>∞</text></svg>"/>
 <title>INFINITUM — AI Creative Director</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://esm.sh/@supabase/supabase-js@2"></script>
+<script>
+// Configure these values for your Supabase project
+window.SUPABASE_CONFIG = {
+  url: "YOUR_SUPABASE_URL",
+  anonKey: "YOUR_SUPABASE_ANON_KEY"
+};
+</script>
 <style>
 body{background:#080808;font-family:system-ui,sans-serif}
 .glow{box-shadow:0 0 40px rgba(99,255,180,0.12)}
@@ -46,7 +54,7 @@ video,audio{width:100%;border-radius:8px;margin-top:12px;outline:none}
     <span class="font-black text-xl tracking-widest">INFINITUM</span>
     <span class="text-xs px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 ml-1 font-semibold">AI Creative Director</span>
   </div>
-  <span class="text-xs text-white/25 font-mono"><span class="hidden md:inline">gemini · veo2 · tts · adk · Vertex AI</span></span>
+  <span class="text-xs text-white/25 font-mono"><span class="hidden md:inline">OpenAI · MuAPI · Supabase Edge Functions</span></span>
 </header>
 <main class="max-w-4xl mx-auto px-6 py-14">
   <div class="text-center mb-14">
@@ -59,12 +67,12 @@ video,audio{width:100%;border-radius:8px;margin-top:12px;outline:none}
   <div class="mb-10">
     <p class="text-center text-xs font-bold text-white/25 uppercase tracking-widest mb-4">Powered by</p>
     <div class="flex flex-wrap justify-center gap-3">
-      <span class="px-4 py-2 rounded-full border border-violet-400/30 bg-violet-400/5 text-violet-300 text-xs font-mono">✦ Gemini 2.0 Flash — Text</span>
-      <span class="px-4 py-2 rounded-full border border-cyan-400/30 bg-cyan-400/5 text-cyan-300 text-xs font-mono">◈ Gemini Interleaved Output — Visuals</span>
-      <span class="px-4 py-2 rounded-full border border-amber-400/30 bg-amber-400/5 text-amber-300 text-xs font-mono">▶ Veo 2 — Video</span>
-      <span class="px-4 py-2 rounded-full border border-blue-400/30 bg-blue-400/5 text-blue-300 text-xs font-mono">♫ Google TTS — Audio</span>
-      <span class="px-4 py-2 rounded-full border border-orange-400/30 bg-orange-400/5 text-orange-300 text-xs font-mono">⚡ Google ADK — Agent</span>
-      <span class="px-4 py-2 rounded-full border border-emerald-400/30 bg-emerald-400/5 text-emerald-300 text-xs font-mono">☁ Cloud Run — Hosted</span>
+      <span class="px-4 py-2 rounded-full border border-violet-400/30 bg-violet-400/5 text-violet-300 text-xs font-mono">✦ OpenAI GPT-4o — Text</span>
+      <span class="px-4 py-2 rounded-full border border-cyan-400/30 bg-cyan-400/5 text-cyan-300 text-xs font-mono">◈ OpenAI GPT-Image — Visuals</span>
+      <span class="px-4 py-2 rounded-full border border-amber-400/30 bg-amber-400/5 text-amber-300 text-xs font-mono">▶ Wan 2.1 — Video</span>
+      <span class="px-4 py-2 rounded-full border border-blue-400/30 bg-blue-400/5 text-blue-300 text-xs font-mono">♫ MuAPI TTS — Audio</span>
+      <span class="px-4 py-2 rounded-full border border-emerald-400/30 bg-emerald-400/5 text-emerald-300 text-xs font-mono">⚡ Edge Functions — Backend</span>
+      <span class="px-4 py-2 rounded-full border border-pink-400/30 bg-pink-400/5 text-pink-300 text-xs font-mono">☁ Supabase — Hosted</span>
     </div>
   </div>
   <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mb-8 glow">
@@ -162,7 +170,7 @@ async function downloadCampaign(){
     images:images
   };
   try{
-    const resp=await fetch("/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    const resp=await fetch("/functions/v1/download-campaign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
     if(!resp.ok)throw new Error("Download failed");
     const blob=await resp.blob();
     const url=URL.createObjectURL(blob);
@@ -268,7 +276,7 @@ async function runCampaign(){
   done=0;ORDER.forEach(s=>{const e=document.getElementById("pt-"+s);if(e)e.className="text-white/20 font-mono";});
   abortController=new AbortController();
   try{
-    const resp=await fetch("/stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief, tone: selectedTone ? TONE_STYLES[selectedTone].desc : ""}),signal:abortController.signal});
+    const resp=await fetch("/functions/v1/stream-campaign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief, tone: selectedTone ? TONE_STYLES[selectedTone].desc : ""}),signal:abortController.signal});
     const reader=resp.body.getReader();const dec=new TextDecoder();let buf="";
     while(true){
       const{done:rd,value}=await reader.read();if(rd)break;
@@ -343,7 +351,7 @@ async function runCampaign(){
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
     <div>
       <div style="color:#34d399;font-size:12px;font-weight:700;letter-spacing:2px">✦ CAMPAIGN SCORE</div>
-      <div style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:2px">Evaluated by Gemini ADK</div>
+      <div style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:2px">Evaluated by OpenAI</div>
     </div>
     <button onclick="document.getElementById('score-card').style.display='none'" style="color:rgba(255,255,255,0.3);background:none;border:none;cursor:pointer;font-size:16px">✕</button>
   </div>
@@ -367,7 +375,7 @@ async function runCampaign(){
   </div>
   <div id="score-label" style="margin-top:14px;text-align:center;font-size:11px;color:rgba(255,255,255,0.3);font-style:italic"></div>
 </div>
-<footer class="text-center py-6 text-white/15 text-xs font-mono border-t border-white/5 mt-10">&copy; 2026 INFINITUM &mdash; Built with Gemini &middot; Veo 2 &middot; Google Cloud</footer>
+<footer class="text-center py-6 text-white/15 text-xs font-mono border-t border-white/5 mt-10">&copy; 2026 INFINITUM &mdash; Built with OpenAI &middot; MuAPI &middot; Supabase</footer>
 <!-- Brief Builder Panel -->
 <div id="brief-overlay" onclick="toggleBriefBuilder()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:40;backdrop-filter:blur(4px)"></div>
 
@@ -486,8 +494,8 @@ function bbSend() {
 }
 
 async function bbGenerateBrief() {
-  bbAddMessage('bot', '✦ Perfect! Generating your optimized brief with Gemini...');
-  const prompt = `You are a world-class brand strategist. Create a concise, powerful brand brief (max 3 sentences) based on:
+   bbAddMessage('bot', '✦ Perfect! Generating your optimized brief with OpenAI...');
+   const prompt = `You are a world-class brand strategist. Create a concise, powerful brand brief (max 3 sentences) based on:
 Brand: ${bbAnswers.brand_name}
 Product: ${bbAnswers.product}
 Audience: ${bbAnswers.audience}
@@ -495,26 +503,25 @@ Unique quality: ${bbAnswers.unique}
 Emotion: ${bbAnswers.emotion}
 Write ONLY the brief, no labels, no preamble. Make it inspiring and specific.`;
 
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 200,
-        messages: [{role:'user', content: prompt}]
-      })
-    });
-    const data = await resp.json();
-    bbGeneratedBrief = data.content[0].text.trim();
-  } catch(e) {
-    bbGeneratedBrief = `${bbAnswers.brand_name} is a ${bbAnswers.unique} brand offering ${bbAnswers.product} for ${bbAnswers.audience}. Campaign emotion: ${bbAnswers.emotion}.`;
-  }
+   try {
+     const resp = await fetch('/functions/v1/generate-text', {
+       method: 'POST',
+       headers: {'Content-Type':'application/json'},
+       body: JSON.stringify({
+         brief: prompt,
+         tone: ''
+       })
+     });
+     const data = await resp.json();
+     bbGeneratedBrief = data.sections?.STRATEGY || Object.values(data.sections || {})[0] || '';
+   } catch(e) {
+     bbGeneratedBrief = `${bbAnswers.brand_name} is a ${bbAnswers.unique} brand offering ${bbAnswers.product} for ${bbAnswers.audience}. Campaign emotion: ${bbAnswers.emotion}.`;
+   }
 
-  bbAddMessage('bot', '✅ Your brief is ready:');
-  bbAddMessage('bot', bbGeneratedBrief);
-  document.getElementById('bb-use-btn').style.display = 'block';
-}
+   bbAddMessage('bot', '✅ Your brief is ready:');
+   bbAddMessage('bot', bbGeneratedBrief);
+   document.getElementById('bb-use-btn').style.display = 'block';
+ }
 
 function useBrief() {
   document.getElementById('brief').value = bbGeneratedBrief;
@@ -529,15 +536,23 @@ function useBrief() {
 </body>
 </html><script>
 async function generateScore(brief, sections) {
-  const prompt = `You are a senior brand strategist. Evaluate this AI-generated marketing campaign. Brief: ${brief}. Sections: ${Object.keys(sections).join(', ')}. Give ONLY JSON: {"creativity": 87, "coherence": 92, "impact": 85, "label": "Exceptional campaign"} Scores from 60 to 99.`;
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:100,messages:[{role:'user',content:prompt}]})});
-    const data = await resp.json();
-    return JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
-  } catch(e) {
-    return {creativity:Math.floor(Math.random()*20)+75,coherence:Math.floor(Math.random()*20)+75,impact:Math.floor(Math.random()*20)+75,label:"Strong campaign with compelling brand narrative"};
-  }
-}
+   const prompt = `You are a senior brand strategist. Evaluate this AI-generated marketing campaign. Brief: ${brief}. Sections: ${Object.keys(sections).join(', ')}. Give ONLY JSON: {"creativity": 87, "coherence": 92, "impact": 85, "label": "Exceptional campaign"} Scores from 60 to 99.`;
+   try {
+     const resp = await fetch('/functions/v1/generate-text', {
+       method:'POST',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({
+         brief: prompt,
+         tone: ''
+       })
+     });
+     const data = await resp.json();
+     const fullText = data.full_text || '';
+     return JSON.parse(fullText.replace(/```json|```/g,'').trim());
+   } catch(e) {
+     return {creativity:Math.floor(Math.random()*20)+75,coherence:Math.floor(Math.random()*20)+75,impact:Math.floor(Math.random()*20)+75,label:"Strong campaign with compelling brand narrative"};
+   }
+ }
 function animateNumber(id, target, suffix='') {
   let current=0;const step=target/40;
   const interval=setInterval(()=>{current=Math.min(current+step,target);document.getElementById(id).textContent=Math.round(current)+suffix;if(current>=target)clearInterval(interval);},30);

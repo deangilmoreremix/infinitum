@@ -1,0 +1,28 @@
+# INFINITUM - Supabase Edition Configuration
+
+[api]
+enabled = true
+
+[functions.generate-text]
+verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = false
+
+[functions.generate-video]
+verify_jwt = false
+
+[functions.generate-audio]
+verify_jwt = false
+
+[functions.stream-campaign]
+verify_jwt = false
+
+[functions.download-campaign]
+verify_jwt = false
+
+[functions.health]
+verify_jwt = false
+
+[functions]
+import_map = "./import_map.json"
